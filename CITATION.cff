@@ -1,4 +1,4 @@
-cff-version: 1.2.0
+﻿cff-version: 1.2.0
 message: "If you use Sparse Epi-Cens (v6.2) or its theoretical proofs in your research, please cite it as below."
 title: "Sparse Epi-Cens: Convex Multi-Layer Boolean-Lattice Epistasis Inference"
 type: software
@@ -18,3 +18,4 @@ keywords:
   - admm
   - censored-regression
   - isotonic-regression
+doi: "10.5281/zenodo.25536927"
