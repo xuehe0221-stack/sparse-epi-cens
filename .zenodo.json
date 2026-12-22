@@ -1,0 +1,23 @@
+{
+  "title": "Sparse Epi-Cens (v6.2): Convex Multi-Layer Boolean-Lattice Epistasis Inference",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Xue, Zhenji",
+      "orcid": "0009-0008-2479-7348"
+    }
+  ],
+  "keywords": [
+    "Epistasis",
+    "Deep mutational scanning",
+    "Protein fitness landscape",
+    "Global epistasis",
+    "Convex optimization",
+    "ADMM",
+    "Left-censored regression",
+    "Isotonic regression",
+    "Combinatorial mutagenesis",
+    "Bioinformatics"
+  ]
+}
