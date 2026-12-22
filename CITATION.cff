@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Sparse Epi-Cens (v6.2) or its theoretical proofs in your research, please cite it as below."
+title: "Sparse Epi-Cens: Convex Multi-Layer Boolean-Lattice Epistasis Inference"
+type: software
+authors:
+  - family-names: "Xue"
+    given-names: "Zhenji"
+    orcid: "https://orcid.org/0009-0008-2479-7348"
+version: "6.2.0"
+date-released: "2026-12-23"
+license: MIT
+repository-code: "https://github.com/xuehe0221-stack/sparse-epi-cens"
+keywords:
+  - epistasis
+  - deep-mutational-scanning
+  - protein-fitness-landscape
+  - convex-optimization
+  - admm
+  - censored-regression
+  - isotonic-regression
