@@ -1,5 +1,7 @@
 # Sparse Epi-Cens (v6.2): Convex Multi-Layer Boolean-Lattice Epistasis Inference
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25536927.svg)](https://doi.org/10.5281/zenodo.25536927)
+
 A strictly convex, factorization-free framework for inferring additive ($\theta_1$) and sparse pairwise epistatic ($\theta_2$) mutational effects—and extrapolating to higher-order combinatorial mutants—on Boolean genotype-phenotype landscapes $\{0,1\}^L$ under severe assay left-censoring and double-sided saturation.
 
 ## Overview
