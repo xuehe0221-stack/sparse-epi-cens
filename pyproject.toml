@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sparse-epi-cens"
+version = "6.2.0"
+description = "Strictly convex multi-layer Boolean-lattice epistasis inference under left-censoring and double-sided saturation"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+  {name = "Zhenji Xue"},
+]
+keywords = [
+  "epistasis",
+  "deep-mutational-scanning",
+  "protein-fitness-landscape",
+  "bioinformatics",
+  "computational-biology",
+  "convex-optimization",
+  "admm",
+  "censored-regression",
+  "isotonic-regression",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+benchmarks = [
+  "pandas>=2.0",
+  "openpyxl>=3.1",
+]
+dev = [
+  "pytest>=7.0",
+  "build>=1.0",
+  "twine>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/xuehe0221-stack/sparse-epi-cens"
+Repository = "https://github.com/xuehe0221-stack/sparse-epi-cens"
+Issues = "https://github.com/xuehe0221-stack/sparse-epi-cens/issues"
+Zenodo = "https://doi.org/10.5281/zenodo.25536927"
+
+[tool.setuptools.packages.find]
+where = ["src"]
