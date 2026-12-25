@@ -1,0 +1,16 @@
+dataset,source,N_total,L,q,is_censored_assay,y_min,floor_frac,train_floor_frac_mean,test_floor_frac_mean,inactive_frac,bottom_1pct_band_frac,n_train_mean,n_test_mean
+PhoQ-A,"Podgornaia & Laub (2015), Science",140517,4,20,True,0.0,0.636976,0.633095,0.637015,0.733164,0.846986,1400,139117
+Ribozyme-HDV-B,"Bendixsen et al. (2019), PLOS Biology",16384,14,2,True,-4.0,0.429443,0.602917,0.413331,0.43103,0.429443,800,14913
+TrpB-B,"Johnston et al. (2024), PNAS",159129,4,20,True,-3.0,0.237926,0.098764,0.239843,0.938522,0.239045,678,156886
+GB1-B,"Wu et al. (2016), eLife",149361,4,20,True,-3.0,0.220064,0.127632,0.221349,0.768715,0.226759,652,147193
+MPSA,"Wong, Kinney & Krainer (2018), Molecular Cell",30483,8,4,False,,0.0,0.0,0.0,0.500049,6.6e-05,1500,28983
+Ligase,"Bendixsen et al. (2019), PLOS Biology",16384,14,2,False,,0.0,0.0,0.0,0.5,0.000732,820,15564
+CR9114-H3,"Phillips et al. (2021), eLife",65535,16,2,True,6.0,0.890532,0.52875,0.905251,0.917601,0.891829,800,63019
+CR6261-H9,"Phillips et al. (2021), eLife",1842,11,2,True,7.0,0.201954,0.023333,0.26926,0.238328,0.201954,400,1337
+AncSR1-ERE,"Starr et al. (2017), Nature",152837,4,20,True,5.166349,0.510099,0.329299,0.510922,0.950313,0.56432,580,30000
+AncSR1-SRE,"Starr et al. (2017), Nature",153232,4,20,True,5.128064,0.435222,0.361196,0.435756,0.933056,0.525987,661,30000
+ParD3-ParE2,"Lite et al. (2020), eLife",7882,3,20,True,0.0,0.171149,0.072266,0.188352,0.808424,0.203502,433,6748
+eqFP611-Red,"Poelwijk et al. (2019), Nature Communications",8192,13,2,True,0.15,0.592041,0.386667,0.620933,0.874268,0.662109,600,7099
+DHFR-folA-9nt,"Papkou et al. (2023), Science",261333,9,4,True,-0.507774,0.931008,0.523468,0.933173,0.931008,0.933323,1115,25000
+avGFP (n=1500),"Sarkisyan et al. (2016), Nature",51715,233,20,True,1.35,0.221135,0.051556,0.282461,0.418215,0.228502,1500,37853
+avGFP (n=5562),"Sarkisyan et al. (2016), Nature",51715,233,20,True,1.35,0.221135,0.055076,0.282461,0.418215,0.228502,5562,37853

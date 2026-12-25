@@ -1,0 +1,30 @@
+[seed=200] n_tr=5562, n_te=37853, P_act=1178+5109=6287, k_folds=5
+  Active-GE-2nd (old):       RMSE_clp=0.8453, Sp=0.7331 (26.8s)
+  Active-GE-2nd-Hier (v7.5): RMSE_clp=0.4203, Sp=0.8172, mu=(-0.45, -0.044, 'softsat') (15.4s)
+  KRR-RBF 5-fold ((0.005, 0.001),softsat): raw=0.5801, cal=0.5468, Sp=0.8119 (252.5s)
+  MLP-Tobit 5-fold ((32, 0.3),softsat): raw=0.5916, cal=0.5885, Sp=0.7785 (33.5s)
+  MLP-MSE 5-fold ((64, 0.1),softsat):   raw=0.6264, cal=0.6206, Sp=0.7530 (33.9s)
+[seed=201] n_tr=5562, n_te=37853, P_act=1175+5130=6305, k_folds=5
+  Active-GE-2nd (old):       RMSE_clp=0.8558, Sp=0.7332 (2.2s)
+  Active-GE-2nd-Hier (v7.5): RMSE_clp=0.4325, Sp=0.8091, mu=(-0.43, -0.076, 'softsat') (5.6s)
+  KRR-RBF 5-fold ((0.015, 0.001),softsat): raw=0.5662, cal=0.5376, Sp=0.8160 (163.1s)
+  MLP-Tobit 5-fold ((32, 0.1),softsat): raw=0.5845, cal=0.5939, Sp=0.7838 (32.1s)
+  MLP-MSE 5-fold ((32, 0.1),softsat):   raw=0.6795, cal=0.6646, Sp=0.7564 (30.4s)
+[seed=202] n_tr=5562, n_te=37853, P_act=1187+5159=6346, k_folds=5
+  Active-GE-2nd (old):       RMSE_clp=0.8603, Sp=0.7340 (2.3s)
+  Active-GE-2nd-Hier (v7.5): RMSE_clp=0.4295, Sp=0.8086, mu=(-0.431, -0.08, 'softsat') (5.9s)
+  KRR-RBF 5-fold ((0.015, 0.001),softsat): raw=0.5816, cal=0.5517, Sp=0.8148 (209.9s)
+  MLP-Tobit 5-fold ((32, 1.0),softsat): raw=0.6807, cal=0.6691, Sp=0.7669 (99.3s)
+  MLP-MSE 5-fold ((32, 0.3),softsat):   raw=0.6201, cal=0.6126, Sp=0.7369 (43.4s)
+
+=== Full-Length avGFP Symmetric 5-Fold CV (L=233, q=20, n_tr=5562, k<=2 -> 37,853 k>=3) | hier_mu=[(-0.45, -0.044, 'softsat'), (-0.43, -0.076, 'softsat'), (-0.431, -0.08, 'softsat')] | 957.9s ===
+Method                       |      RMSE_clp |      RMSE_unc |      Spearman |         AUROC |      NDCG@100
+---------------------------------------------------------------------------------------------------------
+Active-GE-2nd (old)          | 0.8538±0.0063 | 0.6870±0.0044 | 0.7334±0.0004 | 0.9487±0.0005 | 0.7281±0.0097
+Active-GE-2nd-Hier (v7.5)    | 0.4275±0.0052 | 0.4079±0.0179 | 0.8117±0.0039 | 0.9887±0.0016 | 0.9109±0.0059
+KRR-RBF-Hamming (raw)        | 0.5759±0.0069 | 0.4727±0.0067 | 0.8182±0.0016 | 0.9875±0.0002 | 0.8885±0.0041
+KRR-RBF-Hamming+AutoTail     | 0.5454±0.0058 | 0.4504±0.0052 | 0.8142±0.0018 | 0.9876±0.0002 | 0.8885±0.0041
+MLP-2Layer-Tobit (raw)       | 0.6190±0.0438 | 0.5144±0.0322 | 0.7837±0.0092 | 0.9718±0.0030 | 0.7371±0.0656
+MLP-2Layer-Tobit+AutoTail    | 0.6172±0.0368 | 0.5060±0.0264 | 0.7764±0.0070 | 0.9719±0.0030 | 0.7371±0.0656
+MLP-2Layer-MSE (raw)         | 0.6420±0.0267 | 0.5421±0.0187 | 0.7567±0.0077 | 0.9598±0.0027 | 0.7073±0.0546
+MLP-2Layer-MSE+AutoTail      | 0.6326±0.0228 | 0.5268±0.0118 | 0.7487±0.0085 | 0.9599±0.0027 | 0.7073±0.0546

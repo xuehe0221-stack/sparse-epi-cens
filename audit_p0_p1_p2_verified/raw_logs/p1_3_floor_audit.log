@@ -1,0 +1,20 @@
+=== P1-3: Exact 14-Dataset Floor Prevalence Audit ===
+Python: 3.11.2 | Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+PhoQ-A           | N= 140517 | L=  4,q=20 | y_min=       0.0 | floor=63.70% | tr_flr=63.31% | te_flr=63.70% | inact=73.32% | bot1%=84.70%
+Ribozyme-HDV-B   | N=  16384 | L= 14,q= 2 | y_min=      -4.0 | floor=42.94% | tr_flr=60.29% | te_flr=41.33% | inact=43.10% | bot1%=42.94%
+TrpB-B           | N= 159129 | L=  4,q=20 | y_min=      -3.0 | floor=23.79% | tr_flr= 9.88% | te_flr=23.98% | inact=93.85% | bot1%=23.90%
+GB1-B            | N= 149361 | L=  4,q=20 | y_min=      -3.0 | floor=22.01% | tr_flr=12.76% | te_flr=22.13% | inact=76.87% | bot1%=22.68%
+MPSA             | N=  30483 | L=  8,q= 4 | y_min=      None | floor= 0.00% | tr_flr= 0.00% | te_flr= 0.00% | inact=50.00% | bot1%= 0.01%
+Ligase           | N=  16384 | L= 14,q= 2 | y_min=      None | floor= 0.00% | tr_flr= 0.00% | te_flr= 0.00% | inact=50.00% | bot1%= 0.07%
+CR9114-H3        | N=  65535 | L= 16,q= 2 | y_min=       6.0 | floor=89.05% | tr_flr=52.87% | te_flr=90.53% | inact=91.76% | bot1%=89.18%
+CR6261-H9        | N=   1842 | L= 11,q= 2 | y_min=       7.0 | floor=20.20% | tr_flr= 2.33% | te_flr=26.93% | inact=23.83% | bot1%=20.20%
+AncSR1-ERE       | N= 152837 | L=  4,q=20 | y_min=  5.166349 | floor=51.01% | tr_flr=32.93% | te_flr=51.09% | inact=95.03% | bot1%=56.43%
+AncSR1-SRE       | N= 153232 | L=  4,q=20 | y_min=  5.128064 | floor=43.52% | tr_flr=36.12% | te_flr=43.58% | inact=93.31% | bot1%=52.60%
+ParD3-ParE2      | N=   7882 | L=  3,q=20 | y_min=       0.0 | floor=17.11% | tr_flr= 7.23% | te_flr=18.84% | inact=80.84% | bot1%=20.35%
+eqFP611-Red      | N=   8192 | L= 13,q= 2 | y_min=      0.15 | floor=59.20% | tr_flr=38.67% | te_flr=62.09% | inact=87.43% | bot1%=66.21%
+DHFR-folA-9nt    | N= 261333 | L=  9,q= 4 | y_min= -0.507774 | floor=93.10% | tr_flr=52.35% | te_flr=93.32% | inact=93.10% | bot1%=93.33%
+avGFP (n=1500)   | N=  51715 | L=233,q=20 | y_min=      1.35 | floor=22.11% | tr_flr= 5.16% | te_flr=28.25% | inact=41.82% | bot1%=22.85%
+avGFP (n=5562)   | N=  51715 | L=233,q=20 | y_min=      1.35 | floor=22.11% | tr_flr= 5.51% | te_flr=28.25% | inact=41.82% | bot1%=22.85%
+
+Summary (14 unique datasets): >=20% floor: 11/14 (78.6%), >=50% floor: 5/14 (35.7%), >=80% floor: 2/14 (14.3%)
+Saved /working_dir/c_4fc221af3e4da520/work/outputs/p1_dms_floor_prevalence.csv in 7.67s

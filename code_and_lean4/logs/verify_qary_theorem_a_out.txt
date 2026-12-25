@@ -1,0 +1,11 @@
+[Sanity] Explicit enumerated W^T W vs counting Gram (L=4, q=3): rel_err = 7.048e-17
+[Sanity] Explicit enumerated W^T W vs counting Gram (L=4, q=4): rel_err = 5.111e-17
+
+=== Generalized Theorem A (q-ary S_m wr S_L) vs Dense np.linalg.solve ===
+  Binary (L=6, q=2, full)                      | P=  22 | rel_err=4.862e-15 | fast= 0.252ms vs dense=    0.33ms
+  RNA (L=5, q=4, missing k=3)                  | P= 106 | rel_err=3.310e-15 | fast= 0.252ms vs dense=    3.97ms
+  Protein 20-AA GB1-scale (L=4, q=20, full)    | P=2243 | rel_err=5.362e-13 | fast= 0.287ms vs dense= 1871.61ms
+  Protein 20-AA L=2 edge (L=2, q=20)           | P= 400 | rel_err=1.046e-15 | fast= 0.170ms vs dense=   46.08ms
+  Protein 20-AA L=3 edge (L=3, q=20)           | P=1141 | rel_err=8.412e-15 | fast= 0.206ms vs dense=  412.54ms
+
+[Scale Test] L=16, q=20 (P=43,625 params; dense G would be 15.2 GB!): exact G^-1 takes 1.46 ms/call!

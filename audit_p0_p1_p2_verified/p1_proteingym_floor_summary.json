@@ -1,0 +1,15 @@
+{
+  "n_multimutant_assays": 69,
+  "source_url": "cached",
+  "exact_floor_gt_5pct": 4,
+  "exact_floor_gt_20pct": 3,
+  "exact_floor_gt_50pct": 0,
+  "bottom_1pct_band_gt_10pct": 7,
+  "bottom_1pct_band_gt_20pct": 5,
+  "bottom_1pct_band_gt_50pct": 1,
+  "bottom_5pct_band_gt_20pct": 8,
+  "bottom_5pct_band_gt_50pct": 2,
+  "bottom_5pct_band_gt_80pct": 2,
+  "median_bottom_1pct_band": 0.0016,
+  "median_bottom_5pct_band": 0.0106
+}

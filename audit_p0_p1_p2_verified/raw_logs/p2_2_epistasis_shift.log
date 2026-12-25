@@ -1,0 +1,19 @@
+=== P2-2: Epistasis Shift Reanalysis (Drop-Floor & Naive-Uncensored vs HierEpi-Tobit) ===
+Python: 3.11.2 | Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+
+--- CR9114-H3 (Phillips et al. (2021), eLife) | L=16, q=2, n_pairs=120 ---
+  [seed=100] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.905, Sp_signed=0.928, Top20-SignFlip=5.0%, RelL2Shift=1.20x | Naive vs HierEpi: Top20-Jaccard=0.250, Sp_signed=0.770, Top20-SignFlip=0.0%
+  [seed=101] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.818, Sp_signed=0.925, Top20-SignFlip=5.0%, RelL2Shift=1.23x | Naive vs HierEpi: Top20-Jaccard=0.290, Sp_signed=0.718, Top20-SignFlip=0.0%
+  [seed=102] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.739, Sp_signed=0.927, Top20-SignFlip=5.0%, RelL2Shift=1.18x | Naive vs HierEpi: Top20-Jaccard=0.429, Sp_signed=0.631, Top20-SignFlip=10.0%
+
+--- DHFR-folA-9nt (Papkou et al. (2023), Science) | L=9, q=4, n_pairs=36 ---
+  [seed=200] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.667, Sp_signed=0.821, Top20-SignFlip=15.0%, RelL2Shift=1.08x | Naive vs HierEpi: Top20-Jaccard=0.600, Sp_signed=0.867, Top20-SignFlip=0.0%
+  [seed=201] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.667, Sp_signed=0.817, Top20-SignFlip=15.0%, RelL2Shift=0.97x | Naive vs HierEpi: Top20-Jaccard=0.667, Sp_signed=0.865, Top20-SignFlip=0.0%
+  [seed=202] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.667, Sp_signed=0.844, Top20-SignFlip=15.0%, RelL2Shift=1.20x | Naive vs HierEpi: Top20-Jaccard=0.538, Sp_signed=0.828, Top20-SignFlip=0.0%
+
+--- PhoQ-A (Podgornaia & Laub (2015), Science) | L=4, q=20, n_pairs=6 ---
+  [seed=100] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.538, Sp_signed=0.530, Top20-SignFlip=5.0%, RelL2Shift=0.85x | Naive vs HierEpi: Top20-Jaccard=0.538, Sp_signed=0.728, Top20-SignFlip=5.0%
+  [seed=101] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.538, Sp_signed=0.549, Top20-SignFlip=5.0%, RelL2Shift=0.84x | Naive vs HierEpi: Top20-Jaccard=0.600, Sp_signed=0.738, Top20-SignFlip=5.0%
+  [seed=102] Drop-Floor vs HierEpi-Tobit: dev_w2 Top20-Jaccard=0.379, Sp_signed=0.716, Top20-SignFlip=5.0%, RelL2Shift=0.59x | Naive vs HierEpi: Top20-Jaccard=0.481, Sp_signed=0.716, Top20-SignFlip=0.0%
+
+Saved /working_dir/c_4fc221af3e4da520/work/outputs/p2_reanalysis_epistasis_shift.json in 146.8s

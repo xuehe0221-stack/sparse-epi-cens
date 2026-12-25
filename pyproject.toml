@@ -4,29 +4,29 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sparse-epi-cens"
-version = "6.2.0"
-description = "Strictly convex multi-layer Boolean-lattice epistasis inference under left-censoring and double-sided saturation"
-readme = "README.md"
-license = {text = "MIT"}
+version = "7.5.0"
+description = "HierEpi-Tobit (v7.5): Hierarchical mean-centered shrinkage and left-censored Huber-Tobit calibration for high-order epistasis extrapolation"
+readme = "README_PYPI.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.9"
 authors = [
-  {name = "Zhenji Xue"},
+  {name = "Zhenji Xue", email = "xzj666@nwafu.edu.cn"},
 ]
 keywords = [
   "epistasis",
   "deep-mutational-scanning",
   "protein-fitness-landscape",
+  "global-epistasis",
+  "tobit-regression",
+  "left-censored-regression",
+  "convex-optimization",
   "bioinformatics",
   "computational-biology",
-  "convex-optimization",
-  "admm",
-  "censored-regression",
-  "isotonic-regression",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.9",
@@ -37,14 +37,16 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Mathematics",
 ]
 dependencies = [
-  "numpy>=1.24",
+  "numpy>=1.26",
   "scipy>=1.11",
 ]
 
 [project.optional-dependencies]
 benchmarks = [
   "pandas>=2.0",
+  "scikit-learn>=1.3",
   "openpyxl>=3.1",
+  "matplotlib>=3.7",
 ]
 dev = [
   "pytest>=7.0",
@@ -56,7 +58,8 @@ dev = [
 Homepage = "https://github.com/xuehe0221-stack/sparse-epi-cens"
 Repository = "https://github.com/xuehe0221-stack/sparse-epi-cens"
 Issues = "https://github.com/xuehe0221-stack/sparse-epi-cens/issues"
-Zenodo = "https://doi.org/10.5281/zenodo.25536927"
+Datasets = "https://huggingface.co/datasets/Zhenji-Xue/hierepi-tobit-dms-14-benchmark"
+Zenodo = "https://doi.org/10.5281/zenodo.25627349"
 
 [tool.setuptools.packages.find]
 where = ["src"]

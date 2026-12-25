@@ -1,0 +1,18 @@
+=== P1-2B: Artificial Censoring Severity Sweep (mode=avgfp) ===
+Python: 3.11.2 | Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+numpy=2.1.3, scipy=1.15.2, sklearn=1.9.1
+
+=== P1-2B: avGFP (n=1500) Artificial Censoring Sweep ===
+  [avGFP flr= 0% (te= 0.0%) s=200] Drop=0.6672 | Naive=0.6672 | KRR=0.8769 | HierEpi=0.6672
+  [avGFP flr= 0% (te= 0.0%) s=201] Drop=0.6101 | Naive=0.6101 | KRR=0.9633 | HierEpi=0.6101
+  [avGFP flr= 0% (te= 0.0%) s=202] Drop=0.6887 | Naive=0.6887 | KRR=0.7586 | HierEpi=0.6887
+  [avGFP flr=20% (te=61.3%) s=200] Drop=0.2244 | Naive=0.1211 | KRR=0.1785 | HierEpi=0.1188
+  [avGFP flr=20% (te=61.7%) s=201] Drop=0.2186 | Naive=0.1163 | KRR=0.1766 | HierEpi=0.1143
+  [avGFP flr=20% (te=62.4%) s=202] Drop=0.1869 | Naive=0.1081 | KRR=0.1579 | HierEpi=0.1070
+  [avGFP flr=50% (te=81.1%) s=200] Drop=0.1009 | Naive=0.0498 | KRR=0.0658 | HierEpi=0.0489
+  [avGFP flr=50% (te=81.3%) s=201] Drop=0.1024 | Naive=0.0502 | KRR=0.0610 | HierEpi=0.0489
+  [avGFP flr=50% (te=82.4%) s=202] Drop=0.1078 | Naive=0.0490 | KRR=0.0569 | HierEpi=0.0478
+  [avGFP flr=80% (te=92.6%) s=200] Drop=0.0962 | Naive=0.0271 | KRR=0.0275 | HierEpi=0.0261
+  [avGFP flr=80% (te=93.0%) s=201] Drop=0.0875 | Naive=0.0256 | KRR=0.0265 | HierEpi=0.0241
+  [avGFP flr=80% (te=93.7%) s=202] Drop=0.0961 | Naive=0.0229 | KRR=0.0244 | HierEpi=0.0217
+Cached avGFP sweep (48 rows) in 606.6s

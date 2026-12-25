@@ -1,10 +1,12 @@
 {
-  "title": "Sparse Epi-Cens (v6.2): Convex Multi-Layer Boolean-Lattice Epistasis Inference",
+  "title": "HierEpi-Tobit (v7.5.0): Hierarchical Mean-Centered Shrinkage and Left-Censored Tobit Calibration for High-Order Epistasis Extrapolation",
   "upload_type": "software",
-  "license": "MIT",
+  "version": "7.5.0",
+  "license": "Apache-2.0",
   "creators": [
     {
       "name": "Xue, Zhenji",
+      "affiliation": "Independent Researcher",
       "orcid": "0009-0008-2479-7348"
     }
   ],
@@ -13,11 +15,22 @@
     "Deep mutational scanning",
     "Protein fitness landscape",
     "Global epistasis",
-    "Convex optimization",
-    "ADMM",
     "Left-censored regression",
-    "Isotonic regression",
-    "Combinatorial mutagenesis",
+    "Tobit calibration",
+    "Convex optimization",
+    "Lean 4",
     "Bioinformatics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xuehe0221-stack/sparse-epi-cens/releases/tag/v7.5.0",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/Zhenji-Xue/hierepi-tobit-dms-14-benchmark",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset"
+    }
   ]
 }

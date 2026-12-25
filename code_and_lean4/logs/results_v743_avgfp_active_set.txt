@@ -1,0 +1,13 @@
+Loaded avGFP: N=51715, L=233, q=20, P_dense=9,761,535, k<=2=13862, k>=3=37853
+  seed=200: active_cols(1st=792, 2nd=1373, total=2165 vs 9,761,535) | tails=(linear,linear,linear) | krr_ga=(0.005, 0.001)
+  seed=201: active_cols(1st=797, 2nd=1393, total=2190 vs 9,761,535) | tails=(linear,linear,linear) | krr_ga=(0.005, 0.001)
+  seed=202: active_cols(1st=782, 2nd=1407, total=2189 vs 9,761,535) | tails=(softsat,linear,linear) | krr_ga=(0.005, 0.001)
+
+=== FULL-LENGTH avGFP (L=233, q=20, k<=2 [n=1500] -> all k>=3 [n=37853], 3 seeds 200..202) ===
+Method                     |    sec |      RMSE_clp |      RMSE_unc |      Spearman |         AUROC |      NDCG@100
+---------------------------------------------------------------------------------------------------------------
+Active-GE-1st+AutoTail     |   1.17 | 1.0924±0.0102 | 0.7373±0.0173 | 0.6044±0.0015 | 0.8750±0.0005 | 0.5542±0.0271
+Active-GE-2nd+AutoTail     |   1.44 | 1.0942±0.0070 | 0.7437±0.0090 | 0.6031±0.0019 | 0.8744±0.0005 | 0.5577±0.0236
+KRR-RBF-Hamming+AutoTail   |  33.36 | 0.8924±0.0184 | 0.6299±0.0158 | 0.7072±0.0047 | 0.9362±0.0026 | 0.7977±0.0416
+
+DONE avGFP ACTIVE-SET BENCHMARK.

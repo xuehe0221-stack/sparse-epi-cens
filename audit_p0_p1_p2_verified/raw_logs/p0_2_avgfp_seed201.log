@@ -1,0 +1,32 @@
+=== P0-2 (resumable, only_seed=201): Export avGFP seeds 201 & 202 ===
+Python: 3.11.2 | Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+numpy=2.1.3, scipy=1.15.2, sklearn=1.9.1
+
+[avGFP_n1500 seed=201]
+  Active-GE-2nd-old (cached): RMSE_clp=1.0581, Sp=0.6125
+  Active-GE-2nd-Hier-v75 (cached): RMSE_clp=0.5630, Sp=0.7697
+  BLOSUM62-KRR-AutoTail (cached): RMSE_clp=0.8201, Sp=0.7463
+
+[avGFP_n5562 seed=201]
+  Active-GE-2nd-old:       RMSE_clp=0.8558, Sp=0.7332 (5.6s)
+  Active-GE-2nd-Hier-v75:  RMSE_clp=0.4325, Sp=0.8091, mu=(-0.4304673783825442, -0.07575238026872243), tl=softsat (13.5s)
+  KRR-RBF-Hamming-AutoTail: RMSE_clp=0.5376, Sp=0.8160, cfg=(0.015, 0.001),softsat (251.9s)
+  BLOSUM62-KRR-AutoTail:   RMSE_clp=0.5754, Sp=0.8149, cfg=(0.03, 0.001),softsat (152.8s)
+  MLP-2Layer-Tobit-AutoTail: RMSE_clp=0.5939, Sp=0.7838, cfg=(32, 0.1),softsat (190.2s)
+=== P0-2 RUN DONE in 615.3s ===
+=== P0-2 (resumable, only_seed=201): Export avGFP seeds 201 & 202 ===
+Python: 3.11.2 | Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+numpy=2.1.3, scipy=1.15.2, sklearn=1.9.1
+
+[avGFP_n1500 seed=201]
+  Active-GE-2nd-old (cached): RMSE_clp=1.0581, Sp=0.6125
+  Active-GE-2nd-Hier-v75 (cached): RMSE_clp=0.5630, Sp=0.7697
+  BLOSUM62-KRR-AutoTail (cached): RMSE_clp=0.8201, Sp=0.7463
+
+[avGFP_n5562 seed=201]
+  Active-GE-2nd-old (cached): RMSE_clp=0.8558, Sp=0.7332
+  Active-GE-2nd-Hier-v75 (cached): RMSE_clp=0.4325, Sp=0.8091
+  KRR-RBF-Hamming-AutoTail (cached): RMSE_clp=0.5376, Sp=0.8160
+  BLOSUM62-KRR-AutoTail (cached): RMSE_clp=0.5754, Sp=0.8149
+  MLP-2Layer-Tobit-AutoTail (cached): RMSE_clp=0.5939, Sp=0.7838
+=== P0-2 RUN DONE in 1.0s ===

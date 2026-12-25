@@ -1,8 +1,11 @@
 __pycache__/
 *.py[cod]
 *$py.class
-.DS_Store
 .venv/
 venv/
-*.egg-info/
-.pytest_cache/
+.DS_Store
+.ipynb_checkpoints/
+data/
+splits_and_predictions/
+*.npz
+audit_p0_p1_p2_verified/outputs/

@@ -1,0 +1,17 @@
+{
+  "p0_1_phoq_mlp": {
+    "dataset": "PhoQ-A",
+    "model": "MLP-2Layer-Tobit",
+    "seed": 100,
+    "grid_idx": 2,
+    "std_y_pred": 0.3181151242318968,
+    "std_y_pred_raw": 0.3197426946962948,
+    "rmse_clp": 0.46009417055935525,
+    "rmse_unc": 0.745520864401635,
+    "rmse_unc_clipped": 0.7450349126232924,
+    "sp": 0.3968028047762372,
+    "auroc": 0.7559768423921125,
+    "ndcg": 0.5475175471790461,
+    "fit_time_sec": 47.07
+  }
+}

@@ -1,0 +1,19 @@
+HierEpi-Tobit (v7.5 & v8.0 Companion Series)
+Copyright 2026 Zhenji Xue (Independent Researcher)
+ORCID: https://orcid.org/0009-0008-2479-7348
+Correspondence: xzj666@nwafu.edu.cn
+
+This product includes original software, mathematical specifications, and Lean 4
+formalization artifacts developed by Zhenji Xue for the HierEpi-Tobit companion
+preprint series:
+
+  1. Part I (v7.5): "Hierarchical Mean-Centered Shrinkage and Left-Censored
+     Tobit Calibration for High-Order Epistasis Extrapolation"
+  2. Part II (v8.0): "Backbone-Locked Graph-Laplacian Epistasis Extrapolation
+     and Model-Agnostic Conformal Exploration on Long Proteins"
+
+Source code and Lean 4 scripts are licensed under the Apache License, Version 2.0.
+Manuscripts, figures, fixed splits, archived predictions, and audit tables are
+licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+Primary experimental DMS datasets remain subject to their respective original
+publication licenses.

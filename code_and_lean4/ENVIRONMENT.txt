@@ -1,0 +1,12 @@
+Python: 3.11.2
+Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+Packages:
+  numpy==2.1.3
+  scipy==1.15.2
+  pandas==2.2.3
+  scikit-learn==1.9.1
+  lightgbm==4.7.0
+  openpyxl==3.1.5
+Lean4 Toolchain (verified): leanprover/lean4:v4.14.0
+Lean4 Verification Command: lean lean4/EpistasisTrack1Verified.lean
+Lean4 Verification Status: PASSED (exit code 0; 29 public theorems across 6 groups; 0 sorryAx; 0 custom global axioms; standalone self-contained RealSpec specification, no Mathlib dependency)

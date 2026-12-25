@@ -1,0 +1,19 @@
+=== P0-1: Re-export PhoQ-A_MLP-2Layer-Tobit_seed100.npz ===
+Python: 3.11.2 | Platform: Linux-6.12.117+-x86_64-with-glibc2.36
+numpy=2.1.3, scipy=1.15.2, sklearn=1.9.1
+Loaded PhoQ-A: N=140517, n_tr=1400, n_te=139117, seed=100, y_min=0.0
+Normalization: y_wt=0.174366, t_scale=0.545200, cens_tr=902/1400 (64.43%)
+Selected MLP_GRID[5] = (32, 4.0) | fit+pred time = 77.61s
+yp_raw: min=-0.017854, max=3.252203, std=0.329914
+yp_clp: min=0.000000, max=3.252203, std=0.329912
+Metrics (seed=100):
+  RMSE_clp = 0.470373
+  RMSE_unc = 0.757255
+  Spearman = 0.338356
+  AUROC    = 0.717280
+  NDCG@100 = 0.543731
+Alignment check vs PhoQ-A_v75-Hier-Auto_seed100.npz: EXACT MATCH
+Saved fixed NPZ to /working_dir/c_4fc221af3e4da520/work/splits_preds/predictions/PhoQ-A_MLP-2Layer-Tobit_seed100.npz (1234774 bytes)
+Reload verification: std(y_pred)=0.329912, RMSE_clp=0.470373, RMSE_unc=0.757255, Sp=0.338356, AUROC=0.717280, NDCG@100=0.543731
+Updated /working_dir/c_4fc221af3e4da520/work/splits_preds/metrics/comb_exported_preds_verified.json
+Total elapsed: 82.29s

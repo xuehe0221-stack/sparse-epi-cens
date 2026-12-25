@@ -1,0 +1,376 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=18mm,columnsep=6mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\definecolor{primary}{RGB}{27,94,158}
+\definecolor{accent}{RGB}{192,57,43}
+\definecolor{softbg}{RGB}{244,247,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.5pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{2.5pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\Large\bfseries Hierarchical Mean-Centered Shrinkage and Left-Censored Tobit Calibration\\for High-Order Epistasis Extrapolation}
+
+\author{%
+  Zhenji Xue\\
+  \small Independent Researcher\\
+  \footnotesize Correspondence: \texttt{xzj666@nwafu.edu.cn} \;\textbar\; ORCID: \href{https://orcid.org/0009-0008-2479-7348}{\texttt{0009-0008-2479-7348}}
+}
+
+\date{\small December 25, 2026}
+
+\begin{document}
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\begin{abstract}
+\noindent
+Predicting the fitness of higher-order combinatorial mutants from low-order deep mutational scanning (DMS) data is routinely confounded by two distinct mechanisms: (i) standard zero-centered regularization shrinks unseen high-order combinations toward zero rather than toward the deleterious mutational background, producing severe upward extrapolation drift, and (ii) assay detection floors clamp inactive variants into dense left-censored point masses, where standard workarounds---either discarding floor variants (\texttt{Drop-Floor}) or regressing directly on clipped values (\texttt{Naive-Uncensored})---distort both fitness calibration and inferred pairwise epistasis. Here we introduce \textbf{HierEpi-Tobit} (\texttt{v7.5-Hier-Auto}), a unified two-wheel framework that couples hierarchical mean-centered order shrinkage $\phi(x)=\theta_0+\mu_1 k(x)+\mu_2\binom{k(x)}{2}+Xw$ under a hyperparameter-free convex half-space projection $\Pi_{\le 0}(\mu_2)=\min(\mu_2,0)$ with a smooth left-censored Huber--Tobit likelihood and fold-local out-of-fold monotone tail calibration (\texttt{AutoTail}), backed by 29 machine-checked Lean~4.14.0 specification theorems (zero \texttt{sorryAx}). Across 14 combinatorial DMS landscapes (3 seeds each), HierEpi-Tobit halves clipped test RMSE on long-range \texttt{avGFP} extrapolation ($k\le 2 \to k\ge 3$, $n=5,562$: $0.4275\pm 0.0052$ vs.\ $0.8538\pm 0.0063$ zero-centered and $0.5454\pm 0.0058$ \texttt{KRR-RBF-Hamming}) in 5.6--15.4\,s/seed ($>15\times$ faster than KRR), while outperforming a trivial floor-only baseline by 45.6\% on heavily censored \texttt{DHFR-folA-9nt} ($0.1300$ vs.\ $0.2388$). Counterfactual ablations across 3 seeds prove that both wheels are indispensable: \texttt{Drop-Floor} degrades RMSE by $3.1\times$ on \texttt{CR9114-H3} and collapses to negative Spearman ($\rho=-0.1035$) at 80\% censoring, whereas \texttt{Naive-Uncensored} inflates inferred pairwise epistasis variance share by $6.7\times$ on \texttt{CR9114-H3} (Top-20 pair Jaccard $0.239$) even when its clipped RMSE appears superficially competitive. Auditing all 69 ProteinGym v1.3 multi-mutant assays alongside our 14 combinatorial landscapes maps the exact empirical niche where HierEpi-Tobit dominates: high-order extrapolation under sample sizes $n\ge 500$ and moderate-to-severe detection-floor censoring.
+\end{abstract}
+\vspace{8pt}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+
+Combinatorial mutagenesis and deep mutational scanning (DMS) routinely probe low-order mutational neighborhoods ($k\le 2$ substitutions) to predict higher-order variants ($k\ge 3$) across protein and nucleic-acid fitness landscapes \cite{sarkisyan2016local,wu2016adaptation,podgornaia2015pervasive}. Two recurring statistical pathologies undermine standard pipelines on these datasets.
+
+First, standard penalized regression ($\ell_1$, $\ell_2$, or sparse active-set solvers) shrinks unobserved higher-order parameters toward zero. Because typical mutations in folded proteins are net deleterious and accumulate sub-additively, zero-centered shrinkage systematically pulls extrapolated high-order predictions upward toward the wild-type or library mean---creating severe positive bias that floods top-$K$ screening lists with inactive high-order variants.
+
+Second, fluorescence, binding, and growth assays impose hard experimental detection floors (left censoring). Prior work has established qualitatively that nonlinear measurement scales and assay thresholds generate spurious (``nonspecific'') epistasis \cite{sailer2017detecting,otwinowski2018inferring,adams2019epistasis}, and that measurement floors interfere with epistasis calculations for at least 30\% of double mutants \cite{schmiedel2019inferring}. In practice, DMS pipelines still commonly discard floor variants as ineligible for epistasis analysis \cite{ctxm2024pnas} or regress directly on clipped floor values. Moulana et al.\ \cite{moulana2023landscape} introduced a \emph{linear} Tobit left-censored model for a single SARS-CoV-2 antibody binding landscape while explicitly deferring global epistasis to future work. Conversely, modern global-epistasis frameworks such as MAVE-NN \cite{tareen2022mavenn} and LANTERN \cite{tonner2022lantern} omit explicit left-censored Tobit likelihoods and hierarchical order shrinkage, while recent contrastive ranking losses \cite{brookes2024contrastive} handle left censoring up to an arbitrary monotone transform without calibrating absolute fitness levels across mutational orders.
+
+\takeaway{Scope \& Originality Boundary}{We do not claim that prior epistasis models are broadly incorrect---many are benchmarked on pre-filtered continuous stability datasets. Rather, \textbf{HierEpi-Tobit} closes a specific, overlooked modeling gap at the intersection of \emph{high-order extrapolation}, \emph{detection-floor censoring}, and \emph{moderate-to-small training budgets ($n\ge 500$)}.}
+
+Our contributions are fourfold:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+  \item \textbf{Two-Wheel Architecture (HierEpi-Tobit)}: We unify hierarchical mean-centered order shrinkage with a hyperparameter-free convex half-space projection $\Pi_{\le 0}(\mu_2)=\min(\mu_2,0)$, a smooth left-censored Huber--Tobit likelihood, and fold-local out-of-fold monotone tail calibration (\texttt{AutoTail}).
+  \item \textbf{Machine-Checked Specification Guarantees}: We formalize 29 public theorems across six mathematical modules in Lean~4.14.0 (0 \texttt{sorryAx}, 0 custom global axioms) over a self-contained \texttt{RealSpec} specification.
+  \item \textbf{Mechanistic \& Counterfactual Disentanglement}: Across 14 combinatorial DMS benchmarks (3 seeds each), we separate \emph{cross-order level calibration} from \emph{within-order ranking} and prove via counterfactual ablations (\texttt{Drop-Floor} and \texttt{Naive-Uncensored}) that improper floor handling both degrades high-order RMSE by up to $3.3\times$ and distorts inferred pairwise epistasis maps by up to $6.7\times$ in variance share and causes up to 3.7\% strict Top-20 sign flips and 11.7\% Top-20 interaction zeroing (Top-20 Jaccard dropping to 0.239).
+  \item \textbf{Empirical Niche \& Prevalence Audit}: By sweeping training sizes ($n=200\dots 5,562$), artificial censoring severity ($0\%$--$80\%$), and auditing all 69 ProteinGym v1.3 multi-mutant assays alongside our 14 combinatorial landscapes, we establish exact quantitative boundaries for when HierEpi-Tobit excels and where alternative priors (such as \texttt{BLOSUM62-KRR} at $n=200$ or unconstrained MLPs on bimodal switches) remain preferable.
+\end{enumerate}
+
+\section{The HierEpi-Tobit Framework}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={rectangle,rounded corners=3pt,draw=primary,fill=softbg,align=center,font=\scriptsize,inner sep=4pt,minimum height=11mm},
+  wheel/.style={rectangle,rounded corners=3pt,draw=accent,fill=red!5,align=center,font=\scriptsize,inner sep=4pt,minimum height=11mm},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=primary!85}
+]
+  \node[box] (in) {\textbf{Mutant Sequences}\\$x \in \{0,\dots,q-1\}^L$\\Hamming order $k(x)$};
+  \node[wheel, right=of in] (w1) {\textbf{Right Wheel: Hier.\ Prior}\\$\phi(x)=\theta_0+\mu_1 k+\mu_2\binom{k}{2}+Xw$\\$\Pi_{\le 0}(\mu_2)=\min(\mu_2,0)$};
+  \node[box, below=6mm of w1] (w2) {\textbf{Left Wheel: Huber--Tobit}\\Uncensored: Huber($g(\phi)-y$)\\Floor ($y\le y_{\min}$): smooth hinge};
+  \node[box, left=of w2] (out) {\textbf{AutoTail OOF Calib.}\\Piecewise-linear / SoftSat spline QP\\$\hat{y}_{\mathrm{clp}}=\max(\hat{y}, y_{\min})$};
+  \draw[arr] (in) -- (w1);
+  \draw[arr] (w1) -- (w2);
+  \draw[arr] (w2) -- (out);
+\end{tikzpicture}}
+\caption{\textbf{Two-wheel architecture of HierEpi-Tobit (\texttt{v7.5-Hier-Auto}).} The hierarchical mean-centered prior anchors unseen high-order mutations to the mutational background ($\mu_1,\mu_2\le 0$), while the Huber--Tobit likelihood and OOF \texttt{AutoTail} calibrate left-censored assay floors without discarding inactive variants.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Hierarchical Mean-Centered Order Shrinkage}
+Let $x \in \{0,\dots,q-1\}^L$ denote a sequence of length $L$ over an alphabet of size $q$ (with wild type $x^{\mathrm{wt}}=0$) and Hamming distance $k(x)=\sum_{i=1}^L \mathbb{I}[x_i\neq 0]$. Rather than shrinking all site and pairwise weights $w=(w_1,w_2)$ toward zero, HierEpi-Tobit decomposes the latent additive-plus-pairwise potential as
+\begin{equation}
+  \phi(x) = \theta_0 + \mu_1 k(x) + \mu_2 \binom{k(x)}{2} + X_1(x) w_1 + X_2(x) w_2,
+  \label{eq:hier}
+\end{equation}
+where $X_1(x)$ and $X_2(x)$ are active-set main-effect and pairwise mutation indicators (with zero-sum $q$-ary gauge constraints) and $(\mu_1,\mu_2)$ absorb the population-average single-mutant and pairwise mutational shifts. Regularizing $w$ toward zero now shrinks unobserved mutations toward the \emph{order-conditioned background} $\mu_1 k + \mu_2\binom{k}{2}$ instead of zero.
+
+To prevent spurious quadratic upward blow-up when extrapolating far beyond the training order ($k \gg 2$), we apply a hyperparameter-free convex half-space projection onto the non-positive curvature cone at every optimization step:
+\begin{equation}
+  \Pi_{\le 0}(\mu_2) = \min(\mu_2, 0).
+  \label{eq:proj}
+\end{equation}
+When the data supports linear decay ($\mu_2=0$), the projection binds cleanly without adding any ridge penalty on $\mu_2$.
+
+\subsection{Smooth Left-Censored Huber--Tobit Likelihood \& AutoTail}
+Observed phenotypes $y_i$ are linked to the latent potential $\phi_i$ through a strictly monotone global epistasis nonlinearity $g(\phi)$ (automatically selecting between \texttt{linear} and \texttt{SoftSatMono} via inner cross-validation, triggering \texttt{linear} 3/3 times on uncensored RNA landscapes). For uncensored observations ($y_i > y_{\min} + \epsilon$), we minimize a smooth Huber loss $\rho_\delta(g(\phi_i)-y_i)$. For left-censored floor observations ($y_i \le y_{\min} + \epsilon$), only upward violations above the floor incur penalty:
+\begin{equation}
+  \mathcal{L}_{\mathrm{cens}}(\phi_i) = \rho_\delta\!\left(\max\!\left(0,\, g(\phi_i) - y_{\min}\right)\right).
+  \label{eq:tobit}
+\end{equation}
+Because latent scores far below $y_{\min}$ receive zero gradient pushback, the solver preserves the negative mutational signal of inactive variants without forcing the pairwise weights $w_2$ to flatten a hard kink at $y_{\min}$. Finally, a fold-local out-of-fold (OOF) strictly monotone calibrator (\texttt{AutoTail}) fits a 10-quantile piecewise-linear monotonic spline quadratic program (box-constrained slopes $s_j \ge 10^{-3}$ with second-difference smoothness regularization) paired with CV-selected \texttt{linear}/\texttt{SoftSatMono} tail extrapolation using strictly internal validation folds---avoiding both PAVA flat-tail ties and test-set leakage---and test predictions are evaluated via $\hat{y}_{\mathrm{clp}} = \max(\hat{y}, y_{\min})$.
+
+\subsection{Lean 4.14.0 Specification Verification}
+To verify the algebraic and optimization invariants underlying Eqs.~\eqref{eq:hier}--\eqref{eq:tobit}, we formalized 29 public theorems in \texttt{lean4/EpistasisTrack1Verified.lean} under \texttt{leanprover/lean4:v4.14.0} with zero \texttt{sorryAx} and zero custom global axioms: Active-Set optimality (3), \texttt{SoftSatMono} monotonicity/bounds (9), Huber--Tobit convexity and non-negativity (5), Safeguard invariants (3), $q$-ary gauge invariance (3), and Hierarchical/Projection stability including non-expansiveness of $\Pi_{\le 0}$ (6). The Lean development verifies the self-contained abstract \texttt{RealSpec} mathematical specification without Mathlib dependency and does not constitute a Python code-level refinement proof.
+
+\section{Benchmarks \& Experimental Protocol}
+
+We evaluate HierEpi-Tobit across 14 published combinatorial DMS landscapes spanning proteins, antibodies, enzymes, and RNAs (Table~\ref{tab:main14}), partitioned into Group~A (\texttt{Orig-6}: \texttt{PhoQ-A} \cite{podgornaia2015pervasive}, \texttt{TrpB-B} \cite{johnston2024trpb}, \texttt{Ribozyme-HDV-B} \cite{bendixsen2019ribozyme}, \texttt{GB1-B} \cite{wu2016adaptation}, \texttt{MPSA} \cite{wong2018mpsa}, \texttt{Ligase} \cite{bendixsen2019ribozyme}), Group~B (\texttt{New-7}: \texttt{CR9114-H3} \cite{phillips2021antibody}, \texttt{CR6261-H9} \cite{phillips2021antibody}, \texttt{AncSR1-ERE/SRE} \cite{starr2017ancsr1}, \texttt{ParD3-ParE2} \cite{lite2020pard3}, \texttt{eqFP611-Red} \cite{poelwijk2019eqfp611}, \texttt{DHFR-folA-9nt} \cite{papikou2023dhfr}), and Group~C (\texttt{avGFP} \cite{sarkisyan2016local}, $L=233, q=20$, 51,715 non-stop variants; train $k\le 2$, test $k\ge 3$ with 37,853 variants at both $n=1,500$ and $n=5,562$). Note that both \texttt{Ribozyme-HDV-B} and \texttt{Ligase} derive from the dual-activity ribozyme dataset of Bendixsen et al.\ \cite{bendixsen2019ribozyme}, and our MAVE-NN baselines are transparently denoted \texttt{MAVE-NN-style (reimpl.)} as NumPy/L-BFGS/Huber reimplementations. All experiments use 3 fixed random seeds and report clipped RMSE ($\mathrm{RMSE}_{\mathrm{clp}}$), uncensored RMSE ($\mathrm{RMSE}_{\mathrm{unc}}$), Spearman $\rho$, active-variant AUROC, and $\mathrm{NDCG@100}$.
+
+\section{Results}
+
+\subsection{3-Seed Long-Range Extrapolation on avGFP}
+On \texttt{avGFP} ($k\le 2 \to k\ge 3$), HierEpi-Tobit achieves $\mathrm{RMSE}_{\mathrm{clp}}=0.4275\pm 0.0052$ at $n=5,562$ (Table~\ref{tab:avgfp}), cutting error by 50\% relative to zero-centered active-set regression ($0.8538\pm 0.0063$) and by 22\%--27\% relative to \texttt{KRR-RBF-Hamming} ($0.5454\pm 0.0058$) and \texttt{BLOSUM62-KRR} ($0.5868\pm 0.0112$), while running in 5.6--15.4\,s/seed versus 163--252\,s/seed for KRR ($>15\times$ speedup). At $n=1,500$, HierEpi-Tobit ranks \#1 across all five metrics ($0.6316\pm 0.0505$ vs.\ $0.7831\pm 0.0376$ \texttt{BLOSUM62-KRR} and $1.0633\pm 0.0050$ zero-centered).
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Long-range extrapolation on \texttt{avGFP}} ($k\le 2 \to k\ge 3$, 37,853 test variants, seeds 200--202, mean $\pm$ std; all metrics uniformly evaluated on clipped predictions $\hat{y}_{\mathrm{clp}}=\max(\hat{y}, y_{\min})$).}
+\label{tab:avgfp}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method ($n=5,562$) & $\mathrm{RMSE}_{\mathrm{clp}}$ $\downarrow$ & Spearman $\uparrow$ & AUROC $\uparrow$ & NDCG@100 $\uparrow$ \\
+\midrule
+\textbf{HierEpi-Tobit (v7.5)} & \textbf{0.4275 $\pm$ 0.0052} & 0.8117 $\pm$ 0.0039 & \textbf{0.9887 $\pm$ 0.0016} & \textbf{0.9109 $\pm$ 0.0059} \\
+KRR-RBF-Hamming & 0.5454 $\pm$ 0.0058 & \textbf{0.8142 $\pm$ 0.0018} & 0.9876 $\pm$ 0.0002 & 0.8885 $\pm$ 0.0041 \\
+BLOSUM62-KRR & 0.5868 $\pm$ 0.0112 & 0.8124 $\pm$ 0.0020 & 0.9864 $\pm$ 0.0006 & 0.8830 $\pm$ 0.0134 \\
+MLP-2Layer-Tobit & 0.6172 $\pm$ 0.0368 & 0.7764 $\pm$ 0.0070 & 0.9719 $\pm$ 0.0030 & 0.7371 $\pm$ 0.0656 \\
+Zero-Centered (old) & 0.8538 $\pm$ 0.0063 & 0.7334 $\pm$ 0.0004 & 0.9487 $\pm$ 0.0005 & 0.7281 $\pm$ 0.0097 \\
+\midrule
+Method ($n=1,500$) & & & & \\
+\midrule
+\textbf{HierEpi-Tobit (v7.5)} & \textbf{0.6316 $\pm$ 0.0505} & \textbf{0.7632 $\pm$ 0.0118} & \textbf{0.9593 $\pm$ 0.0112} & \textbf{0.8875 $\pm$ 0.0094} \\
+BLOSUM62-KRR & 0.7831 $\pm$ 0.0376 & 0.7543 $\pm$ 0.0085 & 0.9571 $\pm$ 0.0047 & 0.8507 $\pm$ 0.0069 \\
+Zero-Centered (old) & 1.0633 $\pm$ 0.0050 & 0.6152 $\pm$ 0.0048 & 0.8780 $\pm$ 0.0034 & 0.5857 $\pm$ 0.0296 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_bias_by_order_3seed.pdf}
+  \caption{\textbf{3-seed signed extrapolation bias across mutational orders $k\ge 3$ on \texttt{avGFP} (seeds 200--202; shaded bands show $\pm 1$\,SD).} Zero-centered regularization drifts upward to $+0.822\pm 0.007$ at $k=8$ ($n=5,562$) and $+1.202\pm 0.012$ at $k=9$ ($n=1,500$), whereas HierEpi-Tobit keeps bias near zero through $k=6$ ($+0.017$ to $-0.040$) with only mild conservative undershoot ($-0.105\pm 0.040$) at $k=8$.}
+  \label{fig:bias3seed}
+\end{figure*}
+
+Figure~\ref{fig:bias3seed} displays the 3-seed signed extrapolation bias $\mathbb{E}[\hat{y}_{\mathrm{clp}}-y]$ stratified by mutational order $k\in\{3,\dots,10+\}$. Whereas zero-centered shrinkage accumulates $+0.822\pm 0.007$ upward bias at $k=8$ ($n=5,562$) and KRR/BLOSUM62 drift to $+0.30$--$+0.46$, HierEpi-Tobit remains tightly calibrated through $k=6$ and exhibits only a mild conservative negative undershoot ($-0.105\pm 0.040$ at $k=8$) induced by $\mu_2\le 0$.
+
+\subsection{Cross-Order Calibration vs.\ Within-Order Ranking}
+Decomposing \texttt{avGFP} predictions by mutational order reveals an essential mechanistic boundary (Fig.~\ref{fig:twowheel}A). Across all three seeds ($n=5,562$), \emph{within-order} Spearman correlation is virtually identical between HierEpi-Tobit and the zero-centered baseline ($0.821, 0.842, 0.706, 0.486, 0.274, 0.084, -0.007, 0.014$ for $k=3\dots 10+$, mean $0.4025$ vs.\ $0.4000$ zero-centered), and approaches zero for $k\ge 8$ where nearly all variants are non-fluorescent. Thus, HierEpi-Tobit's large gain in overall $\mathrm{NDCG@100}$ ($0.9109$ vs.\ $0.7281$) arises from \textbf{cross-order level calibration}---accurately depressing dead high-order variants so they no longer crowd out genuinely bright low-order candidates---rather than stronger within-order discrimination.
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_calibration_and_two_wheel.pdf}
+  \caption{\textbf{Mechanistic decomposition and two-wheel counterfactual ablation (3 seeds).} \textbf{A.} Within-order Spearman on \texttt{avGFP} ($n=5,562$) is identical between HierEpi-Tobit and zero-centered regression (mean 0.403 vs.\ 0.400), proving gains stem from cross-order level calibration. \textbf{B.} Relative $\mathrm{RMSE}_{\mathrm{clp}}$ (HierEpi-Tobit $=1.0$, raw values printed above bars) when replacing the Tobit wheel with \texttt{Drop-Floor}, \texttt{Naive-Uncensored}, or trivial \texttt{Floor-Only}.}
+  \label{fig:twowheel}
+\end{figure*}
+
+\subsection{Performance Across All 14 Combinatorial Benchmarks}
+Table~\ref{tab:main14} summarizes 3-seed $\mathrm{RMSE}_{\mathrm{clp}}$ across all 13 non-\texttt{avGFP} landscapes. HierEpi-Tobit outperforms \texttt{v7.4.3} on 10 of 13 non-\texttt{avGFP} tasks (trailing slightly on \texttt{eqFP611-Red} $0.1149$ vs.\ $0.1080$, \texttt{Ribozyme-HDV-B} $1.2207$ vs.\ $1.2195$, and uncensored \texttt{MPSA} $0.3597$ vs.\ $0.3583$) and ranks \#1 overall on 7 of 11 censored landscapes, while unconstrained MLPs or \texttt{MAVE-NN-style} lead on sharp bimodal switches (\texttt{eqFP611-Red} $0.0730$) and higher-order interaction landscapes (\texttt{GB1-B} $0.5178$, \texttt{Ribozyme-HDV-B} $1.1758$). On severely censored \texttt{DHFR-folA-9nt} (93.1\% floor), HierEpi-Tobit cuts error by 57.0\% over \texttt{v7.4.3} ($0.1300$ vs.\ $0.3021$) and beats trivial \texttt{Floor-Only} ($0.2388$) by 45.6\%. On uncensored RNA landscapes (\texttt{MPSA}, \texttt{Ligase}), \texttt{v7.5-Hier-Auto} cleanly reverts to a linear link 3/3 times while unconstrained 2-layer MLPs capture additional sequence-specific nonlinearity.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{3-seed $\mathrm{RMSE}_{\mathrm{clp}}$ across Group A (Orig-6) and Group B (New-7) landscapes.} Best baseline shown alongside floor fraction.}
+\label{tab:main14}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset & Floor & \textbf{HierEpi-Tobit} & v7.4.3 (old) & Best Baseline (Type) \\
+\midrule
+PhoQ-A & 63.7\% & \textbf{0.4345 $\pm$ 0.0069} & 0.4363 & 0.4606 (MAVE-NN-st.-T) \\
+TrpB-B & 23.8\% & \textbf{0.6034 $\pm$ 0.0070} & 0.6302 & 0.6099 (MAVE-NN-st.-T) \\
+Ribozyme-HDV-B & 42.9\% & 1.2207 $\pm$ 0.0236 & 1.2195 & \textbf{1.1758} (MLP-2L-T) \\
+GB1-B & 22.0\% & 0.5572 $\pm$ 0.0092 & 0.5605 & \textbf{0.5178} (MAVE-NN-st.) \\
+MPSA (uncens.) & 0.0\% & 0.3597 $\pm$ 0.0052 & 0.3583 & \textbf{0.3301} (MLP-2L) \\
+Ligase (uncens.) & 0.0\% & 0.2262 $\pm$ 0.0004 & 0.2271 & \textbf{0.1910} (MLP-2L) \\
+\midrule
+CR9114-H3 & 89.1\% & \textbf{0.0751 $\pm$ 0.0019} & 0.0793 & 0.0758 (MAVE-NN-st.-T) \\
+CR6261-H9 & 20.2\% & \textbf{0.3685 $\pm$ 0.0118} & 0.3803 & 0.3915 (MAVE-NN-st.) \\
+AncSR1-ERE & 51.0\% & 0.3832 $\pm$ 0.0039 & 0.3849 & \textbf{0.3690} (MAVE-NN-st.-T) \\
+AncSR1-SRE & 43.5\% & \textbf{0.2973 $\pm$ 0.0085} & 0.3584 & 0.3166 (MLP-2L) \\
+ParD3-ParE2 & 17.1\% & \textbf{0.0800 $\pm$ 0.0013} & 0.1216 & 0.0808 (KRR-RBF) \\
+eqFP611-Red & 59.2\% & 0.1149 $\pm$ 0.0065 & 0.1080 & \textbf{0.0730} (MLP-2L) \\
+DHFR-folA-9nt & 93.1\% & \textbf{0.1300 $\pm$ 0.0029} & 0.3021 & 0.1354 (MLP-2L) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Two-Wheel Counterfactual Ablation: Drop-Floor vs.\ Naive-Uncensored}
+To isolate the left wheel (Tobit censoring) from the right wheel (hierarchical prior), we held the \texttt{v7.5} hierarchical backbone fixed and replaced Tobit with (i) \texttt{Drop-Floor} (discarding censored training variants) and (ii) \texttt{Naive-Uncensored} (regressing directly on clipped floor values) across four censored benchmarks (Fig.~\ref{fig:twowheel}B, Table~\ref{tab:dropfloor}).
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{3-seed counterfactual censoring ablation} holding the \texttt{v7.5} hierarchical backbone fixed.}
+\label{tab:dropfloor}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset & HierEpi-Tobit & Naive-Uncens. & Drop-Floor & Floor-Only \\
+\midrule
+CR9114-H3 ($\mathrm{RMSE}_{\mathrm{clp}}$) & \textbf{0.0751} & 0.1882 & 0.2342 & 0.3217 \\
+CR9114-H3 (NDCG@100) & \textbf{0.9676} & 0.8179 & 0.9059 & 0.1131 \\
+DHFR-folA-9nt ($\mathrm{RMSE}_{\mathrm{clp}}$) & 0.1304 & \textbf{0.1177} & 0.4350 & 0.2388 \\
+PhoQ-A ($\mathrm{RMSE}_{\mathrm{clp}}$) & \textbf{0.4345} & 0.4419 & 0.4489 & 0.5993 \\
+avGFP $n=5,562$ ($\mathrm{RMSE}_{\mathrm{clp}}$) & 0.4275 & \textbf{0.4242} & 0.4968 & 1.4919 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Two regime-specific findings emerge cleanly:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Severe censoring (\texttt{CR9114-H3}, \texttt{DHFR-folA-9nt}, \texttt{PhoQ-A})}: \texttt{Drop-Floor} induces survivorship bias in $(\mu_1,\mu_2)$, inflating $\mathrm{RMSE}_{\mathrm{clp}}$ by $3.12\times$ on \texttt{CR9114-H3} ($0.2342$ vs.\ $0.0751$) and $3.34\times$ on \texttt{DHFR-folA-9nt} ($0.4350$, far worse than trivial \texttt{Floor-Only} $0.2388$). Under the exact original standardization protocol on \texttt{CR9114-H3}, \texttt{Naive-Uncensored} also degrades sharply ($0.1882$ vs.\ $0.0751$, $+151\%$; NDCG@100 $0.8179$ vs.\ $0.9676$), and Section~4.6 shows it hallucinates $6.7\times$ spurious pairwise epistasis. On \texttt{DHFR-folA-9nt}, \texttt{Naive-Uncensored} achieves slightly lower $\mathrm{RMSE}_{\mathrm{clp}}$ ($0.1177$ vs.\ $0.1304$; the $0.0004$ offset from Table~\ref{tab:main14}'s $0.1300$ reflects mean/std vs.\ WT scaling in the counterfactual harness) by shrinking predictions tightly toward the 93.1\% floor mass, while trailing HierEpi-Tobit on Spearman ($0.3905$ vs.\ $0.3953$) and active-variant AUROC ($0.9489$ vs.\ $0.9549$).
+  \item \textbf{Low training floor, long-range extrapolation (\texttt{avGFP} $n=5,562$, 5.5\% train floor)}: Here the hierarchical prior drives the $2\times$ gain over zero-centered regression (\texttt{Naive-Uncensored} $0.4242$ vs.\ HierEpi-Tobit $0.4275$), yet dropping even 5.5\% floor variants still degrades $\mathrm{RMSE}_{\mathrm{clp}}$ by $+16.2\%$ ($0.4968$). Thus both wheels are jointly necessary across the full spectrum of DMS regimes.
+\end{itemize}
+
+\subsection{Empirical Niche Boundary: Sample Size $n$ \& Censoring Severity}
+Sweeping training size $n\in\{200,500,1000,1500,3000,5562\}$ on \texttt{avGFP} (Fig.~\ref{fig:niche}A) identifies an exact crossover: at ultra-sparse $n=200$, evolutionary substitution priors (\texttt{BLOSUM62-KRR}, $\mathrm{RMSE}_{\mathrm{clp}}=1.315$, $\rho=0.468$) lead because too few mutations are observed to estimate site effects; from \textbf{$n\ge 500$ onward}, HierEpi-Tobit flips to \#1 across every sample size ($0.894$ at $n=500$, $0.701$ at $n=1,000$, $0.497$ at $n=3,000$, $0.427$ at $n=5,562$).
+
+Artificially raising the detection floor via leak-free training-set quantiles on \texttt{avGFP} ($n=1,500$) and \texttt{GB1-B} from 0\% to 80\% (Fig.~\ref{fig:niche}B) pinpoints the censoring threshold: at 0\% floor all three \texttt{v7.5} variants coincide identically (\texttt{GB1-B} $\mathrm{RMSE}_{\mathrm{clp}}=0.5544$, $\mathrm{AUROC}=0.8414$); below 20\% floor all methods remain close; once censoring reaches 50\%--80\%, \texttt{Drop-Floor} collapses completely (\texttt{avGFP} 80\% train floor: $\rho=-0.1035$, $\mathrm{AUROC}=0.288$, $\mathrm{RMSE}_{\mathrm{clp}}=0.0933$ vs.\ $\rho=+0.2285$, $\mathrm{AUROC}=0.777$, $\mathrm{RMSE}_{\mathrm{clp}}=0.0240$ for HierEpi-Tobit; \texttt{GB1-B} 80\% train floor: $\mathrm{RMSE}_{\mathrm{clp}}=0.1581$ vs.\ $0.0973$, $+62.5\%$ error inflation).
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_niche_and_censoring_boundary.pdf}
+  \caption{\textbf{Quantitative niche boundaries (3 seeds, $\pm 1$\,SD).} \textbf{A.} On \texttt{avGFP}, \texttt{BLOSUM62-KRR} leads at $n=200$, while HierEpi-Tobit flips to \#1 for all $n\ge 500$. \textbf{B.} Under artificial floor censoring sweeps (0\%--80\%), \texttt{Drop-Floor} breaks down once floor censoring exceeds 50\%, collapsing to negative Spearman ($\rho=-0.104$) at 80\% train floor on \texttt{avGFP}.}
+  \label{fig:niche}
+\end{figure*}
+
+\subsection{Floor Preprocessing Distorts Inferred Pairwise Epistasis Maps}
+Beyond predictive accuracy, we audited how \texttt{Drop-Floor} and \texttt{Naive-Uncensored} alter the inferred pairwise epistasis vector $w_2$ relative to HierEpi-Tobit across 3 seeds on three heavily censored landscapes (Fig.~\ref{fig:epi}A, Table~\ref{tab:epishift}), separating strict non-zero sign reversals ($|w_{\mathrm{ref}}|>10^{-8}, |w_{\mathrm{alt}}|>10^{-8}, w_{\mathrm{ref}}w_{\mathrm{alt}}<0$) from $\ell_1$ zeroing ($|w_{\mathrm{alt}}|\le 10^{-8}$). On \texttt{CR9114-H3}, \texttt{Naive-Uncensored} forces pairwise deviations to absorb the hard kink at $y_{\min}$, inflating pairwise deviation variance share \textbf{$6.7\times$} ($3.2\% \to 21.8\%$; total share $3.0\% \to 20.9\%$) and collapsing Top-20 pair Jaccard to \textbf{0.239} ($\rho(w_2)=0.606$, $1.7\%$ strict sign flips). On \texttt{PhoQ-A}, \texttt{Drop-Floor} attenuates pairwise deviation variance share \textbf{$6.1\times$} ($6.9\% \to 1.1\%$), drops Top-20 Jaccard to \textbf{0.485} ($\rho(w_2)=0.597$), and zeroes out $5.0\%$ of Top-20 interactions ($0.0\%$ strict flips). On \texttt{DHFR-folA-9nt}, \texttt{Drop-Floor} inflates pairwise variance share ($14.7\% \to 23.4\%$), drops Top-20 Jaccard to $0.667$, zeroes out $11.7\%$ of Top-20 pairs, and induces \textbf{3.7\% strict non-zero sign flips}.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Pairwise epistasis map distortion ($w_2$, 3-seed means)} under \texttt{Drop-Floor} and \texttt{Naive-Uncensored} vs.\ HierEpi-Tobit.}
+\label{tab:epishift}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset (Floor) & Comparison & Epi.\ Var.\ Share & Top-20 Jacc. & $\rho(w_2)$ \\
+\midrule
+CR9114-H3 (89\%) & HierEpi-Tobit & 3.2\% & 1.000 & 1.000 \\
+ & Naive-Uncens. & \textbf{21.8\% (6.7$\times$)} & \textbf{0.239} & \textbf{0.606} \\
+ & Drop-Floor & 3.5\% (11.7\% zeroed) & 0.706 & 0.868 \\
+\midrule
+PhoQ-A (64\%) & HierEpi-Tobit & 6.9\% & 1.000 & 1.000 \\
+ & Naive-Uncens. & 8.3\% & 0.540 & 0.726 \\
+ & Drop-Floor & \textbf{1.1\% (6.1$\times$ atten.)} & \textbf{0.485} & \textbf{0.597} \\
+\midrule
+DHFR-9nt (93\%) & HierEpi-Tobit & 14.7\% & 1.000 & 1.000 \\
+ & Drop-Floor & \textbf{23.4\% (3.7\% flip)} & 0.667 & 0.827 \\
+ & Naive-Uncens. & 13.7\% & 0.581 & 0.852 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_epistasis_shift_and_prevalence.pdf}
+  \caption{\textbf{Biological impact and benchmark prevalence of detection floors.} \textbf{A.} Ignoring censoring severely distorts inferred pairwise epistasis variance share and Top-20 interaction sets across three heavy-floor landscapes. \textbf{B.} Exact detection-floor distribution across our 14 combinatorial landscapes (12/14 censored; 7/14 $>40\%$) vs.\ 69 ProteinGym v1.3 multi-mutant assays (only 4/69 $>5\%$).}
+  \label{fig:epi}
+\end{figure*}
+
+\subsection{Prevalence Audit: Combinatorial Landscapes vs.\ ProteinGym v1.3}
+Auditing all 69 multi-mutant substitution assays in ProteinGym v1.3 alongside our 14 combinatorial benchmarks resolves an apparent paradox in the literature (Fig.~\ref{fig:epi}B). Only 4/69 (5.8\%) of ProteinGym multi-mutant assays have exact floor mass $>5\%$ (and 8/69 = 11.6\% have $>20\%$ density in the bottom-5\% band, median bottom-1\% band $0.16\%$), because ProteinGym multi-mutant benchmarks are dominated by pre-filtered continuous cDNA-proteolysis stability assays. By contrast, 12/14 combinatorial fluorescence, binding, and growth landscapes exhibit strict detection floors (7/14 exceeding 40\%, up to 93.1\% on \texttt{DHFR-folA-9nt}). Censoring-aware modeling is therefore critical specifically for raw combinatorial functional assays rather than pre-filtered stability benchmarks.
+
+\section{Discussion \& Limitations}
+
+HierEpi-Tobit provides a fast, interpretable, and formally checked baseline for the specific regime where combinatorial DMS extrapolation fails most visibly: $n\ge 500$, mutational extrapolation $k\ge 3$, and moderate-to-severe assay floors. Several limitations remain open for future work:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+  \item \textbf{Within-order ranking \& sharp switches}: HierEpi-Tobit improves cross-order calibration without raising within-order Spearman on \texttt{avGFP} (0.400), and lags unconstrained 2-layer MLPs on sharply bimodal phenotype switches (\texttt{eqFP611-Red}) and uncensored RNA landscapes (\texttt{MPSA}, \texttt{Ligase}).
+  \item \textbf{PLM \& official MAVE-NN integration}: Our \texttt{MAVE-NN-style} baseline is a transparent NumPy/L-BFGS reimplementation rather than the TensorFlow \texttt{mavenn} package; moreover, internal grid audits logged regularization upper-bound saturation on \texttt{PhoQ-A}, \texttt{TrpB-B}, and \texttt{GB1-B} (3/3 seeds), which should be widened in future full-grid comparisons. Moreover, protein language model embeddings (e.g., frozen ESM-2 + PCA + Ridge \cite{mollon2025flip,jankowiak2026flexible}) represent a strong complementary prior at ultra-low $n$ ($n\le 200$); coupling frozen PLM priors directly to our left-censored Huber--Tobit backbone via two-stage backbone locking, site-wise normalized Graph Laplacians, and order-scaled conformal DBTL exploration is developed and benchmarked across 20 landscapes in our concurrently submitted companion study \cite{xue2026paper2}.
+  \item \textbf{Formalization scope}: Our 29 Lean~4.14.0 theorems certify mathematical properties of the abstract \texttt{RealSpec} formulation rather than floating-point equivalence to the NumPy/SciPy implementation.
+\end{enumerate}
+
+\section*{Data and Code Availability}
+All 14 raw datasets, 45 fixed train/test splits, 54 \texttt{.npz} prediction archives (full 3-seed \texttt{avGFP} archives across 24 files plus single-seed representative archives across 6 combinatorial landscapes including the re-exported \texttt{PhoQ-A} MLP), 3-seed raw benchmark logs for all 14 datasets, all 14 P0/P1/P2 audit scripts, and Lean~4.14.0 verification files are openly archived with SHA-256 checksums across GitHub (\url{https://github.com/xuehe0221-stack/sparse-epi-cens}), Hugging Face Datasets (\url{https://huggingface.co/datasets/Zhenji-Xue/hierepi-tobit-dms-14-benchmark}), Zenodo (\href{https://doi.org/10.5281/zenodo.25627349}{\texttt{10.5281/zenodo.25627349}}), and PyPI (\texttt{sparse-epi-cens}). All original source code and Lean~4 proof scripts are released under the \textbf{Apache-2.0} license (with \texttt{NOTICE}); this manuscript, figures, fixed splits, prediction archives, and audit tables are released under \textbf{CC BY 4.0}.
+
+As this work was conducted independently without wet-lab or institutional compute infrastructure, the author welcomes academic and industrial collaborations---particularly prospective wet-lab validation of high-order combinatorial designs and integration of our left-censored calibration tools into existing DMS pipelines.
+
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies}
+In accordance with bioRxiv editorial guidelines, the sole human author (Z.X.) takes full responsibility for the scientific conception, experimental integrity, mathematical verification, and final text of this manuscript. Generative AI assistants were utilized solely as research-engineering tools for code implementation assistance, benchmark script orchestration, Lean~4 proof-script drafting, and English language editing; all numerical results were directly verified against raw execution logs and archived predictions, all 29 formal theorems were independently checked by the Lean~4.14.0 kernel with zero \texttt{sorryAx}, and all 23 literature citations were verified against primary bibliographic records.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{1.5pt}\footnotesize
+
+\bibitem{sarkisyan2016local}
+Sarkisyan, K.~S. et~al. (2016). Local fitness landscape of the green fluorescent protein. \emph{Nature}, 533(7603):397--401.
+
+\bibitem{wu2016adaptation}
+Wu, N.~C., Dai, L., Olson, C.~A., Lloyd-Smith, J.~O., and Sun, R. (2016). Adaptation in protein fitness landscapes is facilitated by indirect paths. \emph{eLife}, 5:e16965.
+
+\bibitem{podgornaia2015pervasive}
+Podgornaia, A.~I. and Laub, M.~T. (2015). Pervasive degeneracy and epistasis in a protein-protein interface. \emph{Science}, 347(6222):673--677.
+
+\bibitem{johnston2024trpb}
+Johnston, K.~E. et~al. (2024). A combinatorially complete epistatic fitness landscape in an enzyme active site. \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, 121(32):e2400439121.
+
+\bibitem{bendixsen2019ribozyme}
+Bendixsen, D.~P., Collet, J., {\O}stman, B., and Hayden, E.~J. (2019). Genotype network intersections promote evolutionary innovation. \emph{PLOS Biology}, 17(5):e3000300.
+
+\bibitem{wong2018mpsa}
+Wong, M.~S., Kinney, J.~B., and Krainer, A.~R. (2018). Quantitative activity profile and context dependence of all human 5' splice sites. \emph{Molecular Cell}, 71(6):1012--1026.e3.
+
+\bibitem{phillips2021antibody}
+Phillips, A.~M. et~al. (2021). Binding affinity landscapes constrain the evolution of broadly neutralizing anti-influenza antibodies. \emph{eLife}, 10:e71393.
+
+\bibitem{starr2017ancsr1}
+Starr, T.~N., Picton, L.~K., and Thornton, J.~W. (2017). Alternative evolutionary histories in the sequence space of an ancient protein. \emph{Nature}, 549(7672):409--413.
+
+\bibitem{lite2020pard3}
+Lite, T.-L.~V. et~al. (2020). Uncovering the basis of protein-protein interaction specificity with a combinatorially complete library. \emph{eLife}, 9:e60924.
+
+\bibitem{poelwijk2019eqfp611}
+Poelwijk, F.~J., Socolich, M., and Ranganathan, R. (2019). Learning the pattern of epistasis linking genotype and phenotype in a protein. \emph{Nature Communications}, 10:4213.
+
+\bibitem{papikou2023dhfr}
+Papkou, A. et~al. (2023). A rugged yet easily navigable fitness landscape. \emph{Science}, 382(6673):eadh3860.
+
+\bibitem{sailer2017detecting}
+Sailer, Z.~R. and Harms, M.~J. (2017). Detecting high-order epistasis in nonlinear genotype-phenotype maps. \emph{Genetics}, 205(3):1079--1088.
+
+\bibitem{otwinowski2018inferring}
+Otwinowski, J., McCandlish, D.~M., and Plotkin, J.~B. (2018). Inferring the shape of global epistasis. \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, 115(32):E7550--E7558.
+
+\bibitem{adams2019epistasis}
+Adams, R.~M., Kinney, J.~B., Walczak, A.~M., and Mora, T. (2019). Epistasis in a fitness landscape defined by antibody-antigen binding free energy. \emph{Cell Systems}, 8(1):86--89.
+
+\bibitem{schmiedel2019inferring}
+Schmiedel, J.~M. and Lehner, B. (2019). Inferring protein 3D structure from deep mutation scans. \emph{Nature Genetics}, 51(7):1177--1182.
+
+\bibitem{ctxm2024pnas}
+Judge, A., Sankaran, B., Hu, L., Palaniappan, M., Birgy, A., Prasad, B.~V.~V., and Palzkill, T. (2024). Network of epistatic interactions in an enzyme active site revealed by large-scale deep mutational scanning. \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, 121(12):e2313513121 (PMC10962969).
+
+\bibitem{moulana2023landscape}
+Moulana, A., Dupic, T. et~al. (2023). The landscape of antibody binding affinity in SARS-CoV-2 Omicron BA.1 evolution. \emph{eLife}, 12:e83442.
+
+\bibitem{tareen2022mavenn}
+Tareen, A. et~al. (2022). MAVE-NN: learning genotype-phenotype maps from multiplex assays of variant effect. \emph{Genome Biology}, 23:98.
+
+\bibitem{tonner2022lantern}
+Tonner, P.~D., Pressman, A., and Ross, D. (2022). Interpretable modeling of genotype-phenotype landscapes with state-of-the-art predictive power. \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, 119(26):e2114021119.
+
+\bibitem{brookes2024contrastive}
+Brookes, D.~H., Otwinowski, J., and Sinai, S. (2024). Contrastive losses as generalized models of global epistasis. \emph{Advances in Neural Information Processing Systems (NeurIPS)}, arXiv:2305.03136.
+
+\bibitem{mollon2025flip}
+Mollon, M.~F. et~al. (2025). Exploring Large Protein Language Models in Constrained Evaluation Scenarios within the FLIP Benchmark. \emph{arXiv:2501.18223} (cs.LG).
+
+\bibitem{jankowiak2026flexible}
+Jankowiak, M. et~al. (2026). Flexible kernels for protein property prediction. \emph{ICML 2026}, arXiv:2606.11057.
+
+\bibitem{xue2026paper2}
+Xue, Z. (2026b). Backbone-Locked Graph-Laplacian Epistasis Extrapolation and Model-Agnostic Conformal Exploration on Long Proteins. \emph{bioRxiv companion manuscript} (submitted concurrently).
+
+\end{thebibliography}
+
+\end{document}

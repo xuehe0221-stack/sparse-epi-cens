@@ -1,21 +1,24 @@
-﻿cff-version: 1.2.0
-message: "If you use Sparse Epi-Cens (v6.2) or its theoretical proofs in your research, please cite it as below."
-title: "Sparse Epi-Cens: Convex Multi-Layer Boolean-Lattice Epistasis Inference"
+cff-version: 1.2.0
+message: "If you use HierEpi-Tobit (v7.5.0) or its Lean 4 formalization in your research, please cite it as below."
+title: "HierEpi-Tobit: Hierarchical Mean-Centered Shrinkage and Left-Censored Tobit Calibration for High-Order Epistasis Extrapolation"
 type: software
 authors:
   - family-names: "Xue"
     given-names: "Zhenji"
+    affiliation: "Independent Researcher"
+    email: "xzj666@nwafu.edu.cn"
     orcid: "https://orcid.org/0009-0008-2479-7348"
-version: "6.2.0"
-date-released: "2026-12-23"
-license: MIT
+version: "7.5.0"
+date-released: "2026-12-25"
+license: Apache-2.0
 repository-code: "https://github.com/xuehe0221-stack/sparse-epi-cens"
 keywords:
   - epistasis
   - deep-mutational-scanning
   - protein-fitness-landscape
+  - global-epistasis
+  - tobit-regression
+  - left-censored-regression
   - convex-optimization
-  - admm
-  - censored-regression
-  - isotonic-regression
-doi: "10.5281/zenodo.25536927"
+  - lean4
+  - bioinformatics
